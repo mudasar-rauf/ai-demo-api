@@ -9,11 +9,12 @@ def test_health_answers_ok(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_openapi_declares_the_seven_endpoints():
+def test_openapi_declares_the_eight_endpoints():
     paths = app.openapi()["paths"]
     declared = {(method.upper(), path) for path, ops in paths.items() for method in ops}
     assert declared == {
         ("GET", "/health"),
+        ("GET", "/version"),
         ("GET", "/tasks"),
         ("POST", "/tasks"),
         ("GET", "/tasks/summary"),

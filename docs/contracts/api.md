@@ -12,6 +12,7 @@ This is the contract between the Tasks API and the Tasks web app. It is the sour
 | Endpoint | Status |
 |---|---|
 | `GET /health` | Built |
+| `GET /version` | Built, behind the flag `TASKS_API_VERSION_ENDPOINT`, off by default; while off it answers `404 {"detail": "Not Found"}` |
 | `GET /tasks`, `POST /tasks` | Answers `501 {"detail": "Not implemented"}` until its issue lands |
 | `GET /tasks/summary` | Answers `501 {"detail": "Not implemented"}` until its issue lands |
 | `GET /tasks/{id}`, `PATCH /tasks/{id}`, `DELETE /tasks/{id}` | Answers `501 {"detail": "Not implemented"}` until its issue lands |
@@ -185,6 +186,20 @@ type Health = { status: "ok" };
 <tr><td>
 
 ```python
+class Version(BaseModel):
+    version: str = Field(min_length=1)
+```
+
+</td><td>
+
+```ts
+type Version = { version: string };   // non-empty
+```
+
+</td></tr>
+<tr><td>
+
+```python
 # HTTPException(status_code, detail)
 # body: {"detail": "..."}
 ```
@@ -206,6 +221,7 @@ type ValidationErrorBody = {           // 422
 | Method | Path | Request | Success | Errors |
 |---|---|---|---|---|
 | GET | `/health` | none | 200 `Health` | none |
+| GET | `/version` | none | 200 `Version` | 404 while the flag is off |
 | GET | `/tasks?status=all\|open\|done` | query `status`, default `all` | 200 `Task[]`, newest first | 422 |
 | POST | `/tasks` | body `TaskCreate` | 201 `Task` | 422 |
 | GET | `/tasks/summary` | none | 200 `Summary` | none |
@@ -227,6 +243,20 @@ Whether the API is up.
 ```
 
 - Errors: none.
+
+### GET /version
+
+Which build of the API is running: the package version declared in `pyproject.toml`.
+
+- Request: none.
+- Response: `200 Version`.
+
+```json
+{"version": "0.1.0"}
+```
+
+- Errors: `404 {"detail": "Not Found"}` while the feature flag is off.
+- Feature flag: the environment variable `TASKS_API_VERSION_ENDPOINT`, off by default. Only `1`, `true`, `yes` or `on` (any case) turns it on. Set it in the API's environment before it starts; changing it takes a restart. While off, the path is still listed in `/openapi.json`.
 
 ### GET /tasks
 
