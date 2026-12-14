@@ -24,6 +24,8 @@ The API listens on `http://localhost:8000`; its interactive documentation is at 
 
 CORS allows the web app's development address, `http://localhost:3000`.
 
+`GET /version` is off by default. To turn it on, start the API with `TASKS_API_VERSION_ENDPOINT=1 uvicorn app.main:app --reload`.
+
 ## Test
 
 ```bash
@@ -38,7 +40,7 @@ CI (`.github/workflows/ci.yml`) runs the same three commands on every pull reque
 
 | Path | What it holds |
 |---|---|
-| `app/main.py` | The app, CORS, `GET /health`, and the routers |
+| `app/main.py` | The app, CORS, `GET /health`, `GET /version`, and the routers |
 | `app/models.py` | The Pydantic models of the contract |
 | `app/store.py` | The in-memory `TaskStore`, injected with `Depends(get_store)` |
 | `app/routes/tasks.py` | `GET /tasks`, `POST /tasks` |
