@@ -38,7 +38,7 @@ CI (`.github/workflows/ci.yml`) runs the same three commands on every pull reque
 
 | Path | What it holds |
 |---|---|
-| `app/main.py` | The app, CORS, `GET /health`, and the routers |
+| `app/main.py` | The app, CORS, `GET /health`, `GET /ping1` (behind `FEATURE_PING1`), and the routers |
 | `app/models.py` | The Pydantic models of the contract |
 | `app/store.py` | The in-memory `TaskStore`, injected with `Depends(get_store)` |
 | `app/routes/tasks.py` | `GET /tasks`, `POST /tasks` |

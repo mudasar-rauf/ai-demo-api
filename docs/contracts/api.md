@@ -12,6 +12,7 @@ This is the contract between the Tasks API and the Tasks web app. It is the sour
 | Endpoint | Status |
 |---|---|
 | `GET /health` | Built |
+| `GET /ping1` | Built, behind the feature flag `FEATURE_PING1` (off by default) |
 | `GET /tasks`, `POST /tasks` | Answers `501 {"detail": "Not implemented"}` until its issue lands |
 | `GET /tasks/summary` | Answers `501 {"detail": "Not implemented"}` until its issue lands |
 | `GET /tasks/{id}`, `PATCH /tasks/{id}`, `DELETE /tasks/{id}` | Answers `501 {"detail": "Not implemented"}` until its issue lands |
@@ -206,6 +207,7 @@ type ValidationErrorBody = {           // 422
 | Method | Path | Request | Success | Errors |
 |---|---|---|---|---|
 | GET | `/health` | none | 200 `Health` | none |
+| GET | `/ping1` | none | 200 `Health` | 404 while `FEATURE_PING1` is off |
 | GET | `/tasks?status=all\|open\|done` | query `status`, default `all` | 200 `Task[]`, newest first | 422 |
 | POST | `/tasks` | body `TaskCreate` | 201 `Task` | 422 |
 | GET | `/tasks/summary` | none | 200 `Summary` | none |
@@ -227,6 +229,20 @@ Whether the API is up.
 ```
 
 - Errors: none.
+
+### GET /ping1
+
+Whether a change reached a running API (#15). Behind the feature flag `FEATURE_PING1`.
+
+- Flag: the environment variable `FEATURE_PING1`, read on each request. It is on when set to `1`, `true` or `on`, in any case; anything else, or unset, is off. Off by default.
+- Request: none.
+- Response, flag on: `200 Health`.
+
+```json
+{"status": "ok"}
+```
+
+- Errors: with the flag off, `404 {"detail": "Not Found"}`, the same answer as an unknown path.
 
 ### GET /tasks
 
