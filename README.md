@@ -22,6 +22,8 @@ uvicorn app.main:app --reload
 
 The API listens on `http://localhost:8000`; its interactive documentation is at `http://localhost:8000/docs`. Run a single worker: the in-memory store is not shared between processes.
 
+`GET /ping3` is behind a feature flag, off by default: run with `PING3_ENABLED=1` (or `true`, `yes`) to turn it on. With the flag off it answers 404.
+
 CORS allows the web app's development address, `http://localhost:3000`.
 
 ## Test
