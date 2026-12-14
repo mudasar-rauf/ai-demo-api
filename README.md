@@ -24,6 +24,14 @@ The API listens on `http://localhost:8000`; its interactive documentation is at 
 
 CORS allows the web app's development address, `http://localhost:3000`.
 
+### Feature flags
+
+Flags are environment variables, off unless set to `1`, `true` or `yes` (any case). They are read on each request, but a running process's environment cannot be changed from outside, so set them before starting the server.
+
+| Flag | Default | Turns on |
+|---|---|---|
+| `FEATURE_PING4` | off | `GET /ping4`, answering `200 {"status": "ok"}`; while off it answers `404` and is left out of the OpenAPI schema |
+
 ## Test
 
 ```bash
@@ -38,7 +46,7 @@ CI (`.github/workflows/ci.yml`) runs the same three commands on every pull reque
 
 | Path | What it holds |
 |---|---|
-| `app/main.py` | The app, CORS, `GET /health`, and the routers |
+| `app/main.py` | The app, CORS, `GET /health`, the flagged `GET /ping4`, and the routers |
 | `app/models.py` | The Pydantic models of the contract |
 | `app/store.py` | The in-memory `TaskStore`, injected with `Depends(get_store)` |
 | `app/routes/tasks.py` | `GET /tasks`, `POST /tasks` |
