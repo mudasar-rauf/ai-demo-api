@@ -108,3 +108,7 @@ class Summary(BaseModel):
 
 class Health(BaseModel):
     status: Literal["ok"]
+
+
+class Version(BaseModel):
+    version: str = Field(min_length=1)
