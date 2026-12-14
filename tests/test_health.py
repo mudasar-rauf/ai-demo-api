@@ -1,4 +1,6 @@
-from app.main import app
+import pytest
+
+from app.main import PING2_FLAG, app
 
 WEB_APP_ORIGIN = "http://localhost:3000"
 
@@ -9,11 +11,12 @@ def test_health_answers_ok(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_openapi_declares_the_seven_endpoints():
+def test_openapi_declares_the_endpoints():
     paths = app.openapi()["paths"]
     declared = {(method.upper(), path) for path, ops in paths.items() for method in ops}
     assert declared == {
         ("GET", "/health"),
+        ("GET", "/ping2"),
         ("GET", "/tasks"),
         ("POST", "/tasks"),
         ("GET", "/tasks/summary"),
@@ -49,3 +52,26 @@ def test_cors_refuses_other_origins(client):
 def test_cors_header_on_a_simple_request(client):
     response = client.get("/health", headers={"Origin": WEB_APP_ORIGIN})
     assert response.headers["access-control-allow-origin"] == WEB_APP_ORIGIN
+
+
+def test_ping2_is_off_by_default(client, monkeypatch):
+    monkeypatch.delenv(PING2_FLAG, raising=False)
+    response = client.get("/ping2")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
+@pytest.mark.parametrize("value", ["0", "false", "", "yes"])
+def test_ping2_answers_404_when_the_flag_is_not_on(client, monkeypatch, value):
+    monkeypatch.setenv(PING2_FLAG, value)
+    response = client.get("/ping2")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
+@pytest.mark.parametrize("value", ["1", "true", "TRUE", "on", " On "])
+def test_ping2_answers_ok_when_the_flag_is_on(client, monkeypatch, value):
+    monkeypatch.setenv(PING2_FLAG, value)
+    response = client.get("/ping2")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
