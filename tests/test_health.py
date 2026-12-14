@@ -1,4 +1,6 @@
-from app.main import app
+import pytest
+
+from app.main import PING1_FLAG, app
 
 WEB_APP_ORIGIN = "http://localhost:3000"
 
@@ -9,11 +11,35 @@ def test_health_answers_ok(client):
     assert response.json() == {"status": "ok"}
 
 
-def test_openapi_declares_the_seven_endpoints():
+def test_ping1_is_off_by_default(client, monkeypatch):
+    monkeypatch.delenv(PING1_FLAG, raising=False)
+    response = client.get("/ping1")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
+@pytest.mark.parametrize("value", ["0", "false", "", "yes"])
+def test_ping1_answers_404_when_the_flag_is_off(client, monkeypatch, value):
+    monkeypatch.setenv(PING1_FLAG, value)
+    response = client.get("/ping1")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}
+
+
+@pytest.mark.parametrize("value", ["1", "true", "TRUE", "on", " On "])
+def test_ping1_answers_ok_when_the_flag_is_on(client, monkeypatch, value):
+    monkeypatch.setenv(PING1_FLAG, value)
+    response = client.get("/ping1")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_openapi_declares_the_eight_endpoints():
     paths = app.openapi()["paths"]
     declared = {(method.upper(), path) for path, ops in paths.items() for method in ops}
     assert declared == {
         ("GET", "/health"),
+        ("GET", "/ping1"),
         ("GET", "/tasks"),
         ("POST", "/tasks"),
         ("GET", "/tasks/summary"),
